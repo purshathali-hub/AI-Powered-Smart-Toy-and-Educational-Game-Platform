@@ -1,83 +1,210 @@
-# PRJ_138 — Phase 4 MySQL integration
+# MySQL Integration — Setup and Verification
 
-This phase adds server-side MySQL connection helpers and database API endpoints. It does not yet automatically sync every frontend localStorage event; frontend wiring and end-to-end testing are the next step.
+## 1. Overview
 
-## 1. Configure the local environment
+The AI-Powered Smart Toy and Educational Game Platform uses MySQL for storing learner information, learning activities, progress records, and quiz results.
 
-1. In the project root, copy `.env.example` to `.env`.
-2. Set `DB_PASSWORD` to the password you chose for the MySQL `toy_app` user. Do not commit or share `.env`.
-3. Keep `DB_HOST=localhost`, `DB_PORT=3307`, `DB_USER=toy_app`, and `DB_NAME=smart_toy_platform` for the current local setup.
+The backend uses Node.js, Express.js, and the `mysql2` package to communicate with the MySQL database.
 
-## 2. Install dependencies and start
+The frontend communicates with backend API endpoints to support learner and activity data synchronization.
 
-```powershell
+## 2. Technology Requirements
+
+- Node.js and npm
+- MySQL Server 8.x
+- MySQL database and user with appropriate permissions
+- Visual Studio Code or another development environment
+- Git
+
+## 3. Environment Configuration
+
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+Configure the following variables:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+DB_HOST=localhost
+DB_PORT=3307
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
+DB_NAME=smart_toy_platform
+```
+
+Replace the example values with your own local configuration.
+
+**Important:** Never commit `.env` or expose database passwords and API keys in the public repository.
+
+## 4. Database Structure
+
+The application uses the following four main tables:
+
+| Table | Purpose |
+|---|---|
+| `learner_profiles` | Stores learner profile information. |
+| `learning_activities` | Stores completed learning activities and performance details. |
+| `learning_progress` | Stores topic-wise learner progress. |
+| `quiz_results` | Stores quiz performance and result information. |
+
+The database schema reference is available at:
+
+`database/schema.sql`
+
+The schema file documents the table definitions and can be used as a reference when recreating the database.
+
+## 5. Installation
+
+Install project dependencies:
+
+```bash
 npm install
-npm run lint
+```
+
+Configure the `.env` file before starting the application.
+
+## 6. Running the Application
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-The Vite dev server mounts the existing API routes. For the production server, build first and then run `npm start`.
+The Vite development server uses:
 
-## 3. Check the database connection
+`http://localhost:3000`
 
-Open `http://localhost:3000/api/toy/database/health` in a browser. With valid `.env` values and MySQL running, expect JSON with `"connected": true`. If not configured, it returns a 503 response without exposing credentials.
+The backend API routes are available through the application server.
 
-## 4. Test profile and activity endpoints (PowerShell)
+## 7. Database API Endpoints
 
-Use a temporary learner key and sample data only. Replace the values as appropriate; do not send passwords in API requests.
+The backend provides database-related endpoints under:
 
-```powershell
-$profile = @{
-  learnerKey = "phase4-test-learner"
-  displayName = "Demo Learner"
-  age = 9
-  ageGroup = "quest_masters"
-  totalXp = 20
-  currentLevel = 1
-  currentStage = "Launch Pad"
-} | ConvertTo-Json
+`/api/toy`
 
-Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/toy/database/learners" -ContentType "application/json" -Body $profile
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/toy/database/health` | Checks database connectivity. |
+| POST | `/api/toy/database/learners` | Creates or synchronizes learner information. |
+| POST | `/api/toy/database/activities` | Records learning activity information. |
+| GET | `/api/toy/database/progress/:learnerKey` | Retrieves learner progress. |
 
-$activity = @{
-  learnerKey = "phase4-test-learner"
-  activityType = "quiz"
-  activityName = "Sample Math Quiz"
-  topic = "math"
-  score = 80
-  maxScore = 100
-  responseTimeSec = 35
-  completed = $true
-  attempts = 1
-  correctAnswers = 4
-  totalQuestions = 5
-} | ConvertTo-Json
+These endpoints support communication between the application and the MySQL database.
 
-Invoke-RestMethod -Method Post -Uri "http://localhost:3000/api/toy/database/activities" -ContentType "application/json" -Body $activity
+## 8. Application Data Synchronization
 
-Invoke-RestMethod -Uri "http://localhost:3000/api/toy/database/progress/phase4-test-learner"
-```
+The frontend activity workflow is integrated with backend database services.
 
-Check MySQL directly if needed:
+During application usage, learner information and learning activity records are sent to the backend for database storage.
+
+The database integration supports:
+
+- Learner profile synchronization.
+- Learning activity recording.
+- Learner progress storage.
+- Quiz result storage.
+- Database connectivity checks.
+
+Actual records can be verified using MySQL queries.
+
+## 9. Database Verification
+
+Connect to the configured MySQL database and run:
 
 ```sql
-SELECT * FROM learner_profiles WHERE learner_key = 'phase4-test-learner';
-SELECT * FROM learning_activities ORDER BY id DESC LIMIT 5;
-SELECT * FROM quiz_results ORDER BY id DESC LIMIT 5;
-SELECT * FROM learning_progress ORDER BY id DESC LIMIT 5;
+USE smart_toy_platform;
+
+SHOW TABLES;
+
+SELECT COUNT(*) FROM learner_profiles;
+
+SELECT COUNT(*) FROM learning_activities;
+
+SELECT COUNT(*) FROM learning_progress;
+
+SELECT COUNT(*) FROM quiz_results;
 ```
 
-Remove the test learner and its child records after testing, if desired:
+To inspect recent learner records:
 
 ```sql
-DELETE FROM learner_profiles WHERE learner_key = 'phase4-test-learner';
+SELECT *
+FROM learner_profiles
+ORDER BY id DESC;
 ```
 
-The foreign keys cascade deletion to that learner's activities, quizzes, and topic progress.
+To inspect recent learning activities:
 
-## Current scope and limitations
+```sql
+SELECT *
+FROM learning_activities
+ORDER BY id DESC
+LIMIT 10;
+```
 
-- Database access is server-side only and uses parameterized SQL.
-- The API uses the `toy_app` account; never put the MySQL password in frontend code.
-- The existing UI still uses localStorage as its learner-data source. This phase adds API endpoints, but full UI synchronization requires a subsequent integration and browser test.
-- These endpoints are for a local academic prototype. Before real deployment, add authentication/authorization, input-rate limits, and privacy controls; never expose learner records publicly.
+To inspect quiz results:
+
+```sql
+SELECT *
+FROM quiz_results
+ORDER BY id DESC
+LIMIT 10;
+```
+
+## 10. Development Commands
+
+TypeScript verification:
+
+```bash
+npm run lint
+```
+
+Production build:
+
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm start
+```
+
+## 11. Troubleshooting
+
+### Database connection failure
+
+- Check whether MySQL Server is running.
+- Verify the database host and port.
+- Verify the database name and user credentials.
+- Confirm that the database user has the required permissions.
+- Check the backend terminal for connection errors.
+
+### Missing environment variables
+
+- Confirm that `.env` exists in the project root.
+- Compare the variable names with `.env.example`.
+- Restart the application after changing environment variables.
+
+### Activity records not appearing
+
+- Check the backend terminal for API errors.
+- Verify that the activity workflow is calling the backend synchronization service.
+- Check the database tables using the verification queries above.
+
+## 12. Security Notes
+
+- Keep `.env` private.
+- Do not publish API keys or database credentials.
+- Use appropriate database permissions.
+- Add production-grade authentication and authorization before public deployment.
+- Avoid using real user passwords in prototype authentication flows.
+
+## 13. Integration Status
+
+The project includes MySQL database connectivity and frontend-to-backend synchronization for learner and learning activity information.
+
+The database stores learner profiles, activities, progress, and quiz results. The integration can be verified by using the application's learning workflows and checking the corresponding database records.
+
+Production deployment and security hardening remain separate development considerations.
