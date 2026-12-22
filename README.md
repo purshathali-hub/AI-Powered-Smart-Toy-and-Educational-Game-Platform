@@ -38,6 +38,9 @@ The application follows a frontend, backend, and database architecture.
 3. **MySQL Database:** Stores learner information, activities, progress, and quiz results.
 4. **AI Integration:** Supports the smart toy companion with AI-powered educational responses.
 
+### Architecture Diagram
+
+![AI Smart Toy Platform Architecture](project-architecture.png)
 ## 📂 Project Structure
 
 ```text
