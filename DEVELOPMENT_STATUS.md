@@ -1,58 +1,118 @@
-# PRJ_138 — Updated project status
+# PRJ_138 — Development Status
 
-## Changes in this update
+## Project Overview
 
-- Added the five planned age-suitability groups: Little Explorers (3–5), Curious Adventurers (6–8), Quest Masters (9–12), Innovation League (13–15), and Future Innovators (16–18).
-- Added a rules-based learning engine that recommends next steps from the learner's recorded topic scores and age band.
-- Added adaptive quest difficulty using recent topic mastery and age suitability.
-- Hardened local activity reads/writes, bounded numeric activity fields, capped history at 500 entries, and made topic mastery use up to 12 recent scores with a small recency weight.
-- Added learner dashboard sections for age suitability and next-step recommendations.
-- Fixed the mixed-type metric-card array that caused the reported TypeScript errors in `LearnerProgress.tsx`.
-- Added activity records for successful Word Wizard and Junior Code Bot attempts. Existing quiz and assessment activity records remain.
-- Replaced parent dashboard sample skill scores and fallback claims with recorded learner data or explicit missing-data language.
-- Removed fake default parent-report scores from the API route and instructed the AI report prompt not to invent learner events or infer emotional/clinical status.
-- Documented prototype limitations and setup steps in `README.md`.
+**Project Title:** AI-Powered Smart Toy and Educational Game Platform
 
-## Checks performed for this packaged source
+This project combines interactive educational games, AI-powered assistance, personalized learning activities, learner progress tracking, and MySQL database integration.
 
-- TypeScript compilation of `src/types/toy.ts`, `src/utils/learnerData.ts`, and `src/utils/learningEngine.ts`: passed.
-- Node-based checks for all five age-group boundaries, empty mastery, local activity recording, mastery calculation, adaptive difficulty, and recommendation generation: passed.
-- Full application `tsc --noEmit` and Vite build: **not verified in this packaging environment** because project dependencies could not be installed here.
-- Before this update, the user's local environment reported `npm install` successful, `npm run build` successful with a large-bundle warning, and three TypeScript errors in `LearnerProgress.tsx`. Those three errors were addressed in this update, but a full local rerun is still required.
+The platform is designed to provide an engaging learning experience through games, quizzes, educational activities, and progress analysis.
 
-## Known limitations / remaining work
+## Implemented Features
 
-- Learner data and prototype accounts remain in browser local storage; no MySQL persistence or secure server-side authentication is implemented.
-- Prototype account records include plaintext passwords in local storage. Do not use real credentials or deploy as production authentication.
-- The recommender is rule-based and has not been validated as an ML model. Mastery is a learning estimate, not an IQ score.
-- Some game and lesson interactions may still need further tracking coverage and manual browser testing.
-- The parent report still requires a working Gemini API key/server configuration for AI-generated output.
-- IoT controls are simulated; generated firmware has not been tested on physical hardware.
-- ChromaDB/RAG, a validated adaptive ML model, MySQL integration, and production deployment are not claimed as implemented.
+### 1. Learner Management
+- Learner profiles with age and learner information.
+- Five age-suitability groups:
+  - Little Explorers (3–5)
+  - Curious Adventurers (6–8)
+  - Quest Masters (9–12)
+  - Innovation League (13–15)
+  - Future Innovators (16–18)
 
-## Local verification steps
+### 2. Educational Games and Progression
+- Interactive educational games and activities.
+- Structured 12-level game progression.
+- Three correct answers required to unlock the next stage.
+- Versioned progression tracking to prevent legacy progress values from automatically unlocking stages.
 
-From the project root, run these commands one at a time:
+### 3. Learning and Recommendation Engine
+- Rules-based learning recommendations.
+- Topic mastery estimates based on recent recorded scores.
+- Age-suitability-based activity recommendations.
+- Adaptive quest difficulty using recent topic mastery and age suitability.
 
-```powershell
+### 4. AI-Powered Companion
+- AI-powered educational assistance through the smart toy companion Lumi.
+- Google Gemini API integration.
+- Local fallback responses for supported educational topics when AI services are unavailable.
+
+### 5. Learner Progress Tracking
+- Records learning activities and performance.
+- Tracks scores, attempts, response time, and completion information where supported by the activity.
+- Learner progress dashboard.
+- Topic mastery and learning recommendations based on recorded activity.
+
+### 6. MySQL Database Integration
+- MySQL database connectivity through the backend.
+- Learner profile synchronization.
+- Learning activity synchronization.
+- Database-backed learner progress and quiz result storage.
+- Backend API endpoints for database health, learner information, activities, and progress.
+
+The database contains four main tables:
+
+1. `learner_profiles`
+2. `learning_activities`
+3. `learning_progress`
+4. `quiz_results`
+
+The frontend activity workflow is connected to the backend database integration so that learner and activity information is saved during application usage.
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Frontend | React 19, TypeScript |
+| Build Tool | Vite |
+| Backend | Node.js, Express.js |
+| Database | MySQL |
+| Database Driver | mysql2 |
+| AI Integration | Google Gemini API |
+| Styling | Tailwind CSS |
+| Version Control | Git and GitHub |
+
+## Development and Verification
+
+The project includes the following development commands:
+
+```bash
 npm install
 npm run lint
 npm run build
+npm run dev
 ```
 
-Then run `npm start` for the Express server and test the frontend/backend workflows in a browser. Keep any API keys in a local `.env` file; do not include secrets in the ZIP or commit them to GitHub.
+For production-server execution after building:
 
+```bash
+npm start
+```
 
-## October 22 progression hardening update
+The frontend development server uses port 3000 by default.
 
-- Added versioned level-progress keys (`v3`) so legacy local-storage values cannot automatically unlock all 12 levels. Each game starts at Level 1 under the new progression version.
-- Added a three-correct-answer stage requirement for the question quest, Wheel of Wonder quiz, Word Wizard completion, and successful code-navigation activity. Wrong answers do not count toward stage mastery.
-- Added a visible `x/3` stage-mastery indicator and restored per-stage answer counts when replaying an unlocked stage.
-- Changed the local math-quest fallback so it generates a level-specific arithmetic question when the API is unavailable instead of repeating the same fixed question.
-- Added a guard against repeated Word Wizard completion events after the word is already solved.
+MySQL connectivity and application database integration have been tested in the local development environment.
 
-### Verification status for this update
+A successful TypeScript check or production build should be verified separately from end-to-end browser testing of individual application features.
 
-- Source edits and ZIP structure are checked.
-- A fresh dependency install timed out in the packaging environment, so a full TypeScript check and production build have **not** been confirmed for this exact update. Run `npm install`, `npm run lint`, and `npm run build` locally before treating it as verified.
-- The v3 progress keys intentionally start each game at Level 1 once; old v2 unlocks are not migrated because those values may have incorrectly unlocked every stage.
+## Known Limitations
+
+- The learning recommendation engine is rules-based and is not a validated machine-learning model.
+- Topic mastery is an estimate of learning performance, not an IQ measurement.
+- Prototype account storage is not production-grade authentication. Real passwords should not be used.
+- IoT functionality is simulated; physical hardware connectivity has not been established.
+- Production deployment requires additional authentication, authorization, privacy, and security controls.
+- AI-generated responses depend on Gemini API availability and configuration.
+
+## Future Development
+
+- Additional educational games and learning activities.
+- Improved learning analytics and reporting.
+- Further improvements to personalized learning recommendations.
+- Additional application testing and performance improvements.
+- Enhanced security and production deployment readiness.
+
+## Project Development Note
+
+This project is developed as a B.Tech Computer Science and Engineering mini-project with a specialization in Artificial Intelligence and Machine Learning.
+
+The implementation combines frontend interaction, backend application services, AI integration, and relational database storage to support an interactive educational platform.
