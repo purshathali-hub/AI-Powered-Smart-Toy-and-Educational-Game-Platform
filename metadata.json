@@ -1,0 +1,6 @@
+{
+  "name": "Curiosity Kingdom",
+  "description": "AI-powered smart toy companion and adaptive educational game platform featuring interactive voice/visual learning, STEM quests, physical IoT toy telemetry simulator, Python toy firmware generator, and parental safety controls.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
